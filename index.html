@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رادار السوق | FARES_vip</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Cairo', 'sans-serif'],
+            display: ['Cairo', 'Tajawal', 'sans-serif'],
+          },
+          colors: {
+            bgDeep: '#0b0f19',
+            bgPanel: '#0f172a',
+            neonGreen: '#10b981',
+            neonRed: '#f43f5e',
+            neonBlue: '#38bdf8',
+            neonAmber: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      background-color: #0b0f19;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.12), transparent 34%),
+        radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.12), transparent 32%),
+        radial-gradient(circle at 50% 90%, rgba(244, 63, 94, 0.08), transparent 38%);
+      color: #f1f5f9;
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.78), rgba(15, 23, 42, 0.52));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 14px 36px -12px rgba(56, 189, 248, 0.18);
+    }
+
+    .glass-card.active-card {
+      border-color: rgba(16, 185, 129, 0.75);
+      box-shadow: 0 0 24px -6px rgba(16, 185, 129, 0.35);
+    }
+
+    .glow-green {
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+    }
+
+    .glow-blue {
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.5);
+    }
+
+    /* Pulse indicator */
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    .pulse-dot {
+      animation: pulseDot 2s infinite;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- Toast Message Container (replaces alert) -->
+  <div id="toastBox" class="fixed bottom-5 left-5 z-50 hidden transition-all duration-300">
+    <div class="glass-card rounded-2xl px-4 py-3 border border-emerald-400/40 flex items-center gap-3 text-sm">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+      <span id="toastText" class="text-slate-100 font-medium">تم تحديث البيانات بنجاح</span>
+    </div>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div id="home" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-6">
+
+    <!-- 1. Header -->
+    <header class="glass-card rounded-3xl p-4 sm:p-5 sticky top-3 z-40">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand & Status -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-start gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500/30 via-sky-500/20 to-slate-900 border border-emerald-400/40 flex items-center justify-center glow-green">
+              <svg class="w-6 h-6 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" opacity="0.35"/>
+                <circle cx="12" cy="12" r="5" opacity="0.6"/>
+                <path d="M12 12l6-4" stroke-linecap="round"/>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                <span>رادار السوق</span>
+                <span class="text-slate-500">|</span>
+                <span class="text-transparent bg-clip-text bg-gradient-to-l from-emerald-400 to-sky-400">FARES_vip</span>
+              </h1>
+              <p class="text-xs text-slate-400">لوحة مراقبة الأسواق العالمية واستراتيجية WaveTrend + Heikin Ashi</p>
+            </div>
+          </div>
+
+          <!-- Market Status Badge -->
+          <div class="flex items-center gap-2 bg-slate-900/70 border border-slate-700/60 rounded-2xl px-3 py-1.5 text-xs">
+            <span id="marketStatusDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot"></span>
+            <span id="marketStatusText" class="font-bold text-emerald-300">السوق الأمريكي: مفتوح (محاكاة)</span>
+            <span class="text-slate-600">•</span>
+            <span id="lastUpdateTime" class="text-slate-300 font-mono">--:--:--</span>
+          </div>
+        </div>
+
+        <!-- Actions & Quick Filters -->
+        <div class="flex flex-wrap items-center gap-2 justify-between lg:justify-end">
+          <!-- Filters -->
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-900/70 p-1 rounded-2xl border border-slate-800">
+            <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-sky-500/20 text-sky-300 border border-sky-400/40">الكل</button>
+            <button data-filter="indices" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">المؤشرات</button>
+            <button data-filter="commodities" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">السلع</button>
+            <button data-filter="bonds_fx" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">السندات والعملات</button>
+          </div>
+
+          <!-- Refresh Button -->
+          <button id="refreshBtn" class="px-4 py-2 rounded-2xl text-xs font-bold bg-gradient-to-l from-emerald-500 to-sky-500 text-slate-950 hover:opacity-95 active:scale-95 transition flex items-center gap-2 glow-blue">
+            <svg id="refreshIcon" class="w-4 h-4 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" stroke-linecap="round"/>
+              <path d="M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>تحديث البيانات</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. Market Radar 9 Main Cards -->
+    <section id="radar-cards" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-1.5 h-5 rounded-full bg-emerald-400"></span>
+          <span>رادار المؤشرات الرئيسية (9 بطاقات)</span>
+        </h2>
+        <span class="text-xs text-slate-400">اضغط على أي بطاقة لعرض تفاصيلها وربطها بالرسم البياني التفاعلي</span>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Cards rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Market Direction & US Market News Summary -->
+    <section id="market-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <!-- Market Direction & Gauge (5 cols) -->
+      <div class="lg:col-span-5 glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-sky-400"></span>
+              <span>اتجاه السوق والتوقعات</span>
+            </h2>
+            <span id="overallTrendBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+              صاعد بحذر
+            </span>
+          </div>
+
+          <!-- Semi-Circle Gauge SVG -->
+          <div class="relative flex flex-col items-center justify-center my-2">
+            <svg viewBox="0 0 220 125" class="w-full max-w-[260px]">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f43f5e" />
+                  <stop offset="50%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#10b981" />
+                </linearGradient>
+              </defs>
+              <!-- Background arc -->
+              <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="16" stroke-linecap="round" />
+              <!-- Colored arc -->
+              <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="url(#gaugeGrad)" stroke-width="16" stroke-linecap="round" opacity="0.92" />
+              <!-- Needle -->
+              <g id="gaugeNeedle" transform="translate(110,110) rotate(22)" style="transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                <line x1="0" y1="0" x2="0" y2="-76" stroke="#f8fafc" stroke-width="3" stroke-linecap="round" />
+                <circle cx="0" cy="0" r="6" fill="#38bdf8" stroke="#0b0f19" stroke-width="2" />
+              </g>
+              <text x="20" y="124" fill="#fb7185" font-size="11" font-weight="bold">خوف</text>
+              <text x="101" y="124" fill="#fbbf24" font-size="11" font-weight="bold">محايد</text>
+              <text x="178" y="124" fill="#34d399" font-size="11" font-weight="bold">تفاؤل</text>
+            </svg>
+            <div class="text-center -mt-1">
+              <div class="text-3xl font-extrabold font-mono text-white"><span id="sentimentScore">64</span><span class="text-sm text-slate-400">/100</span></div>
+              <p class="text-xs text-slate-400 mt-0.5">مؤشر الزخم المركّب (VIX + DXY + US10Y مقابل NDQ/DJI)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Correlation Analysis Box -->
+        <div class="bg-slate-900/70 rounded-2xl p-3.5 border border-slate-800 space-y-2 text-xs leading-relaxed text-slate-300">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">تراجع VIX + استقرار DXY:</span>
+            <span class="text-emerald-400 font-bold">داعم للأسهم التقنية</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">عائد السندات US10Y:</span>
+            <span class="text-amber-300 font-bold">مراقبة مقاومة 4.30%</span>
+          </div>
+          <p id="marketForecastText" class="pt-1 border-t border-slate-800/80 text-slate-300">
+            الزخم العام يميل للإيجابية مع بقاء ناسداك وداوجونز أعلى المتوسطات المتحركة، بشرط عدم اختراق مؤشر الخوف VIX لمستوى 18.
+          </p>
+        </div>
+      </div>
+
+      <!-- US Market News Summary (7 cols) -->
+      <div class="lg:col-span-7 glass-card rounded-3xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-1.5 h-5 rounded-full bg-amber-400"></span>
+            <span>ملخص أخبار السوق الأمريكي</span>
+          </h2>
+          <span class="text-xs text-slate-400 bg-slate-900/70 px-2.5 py-1 rounded-xl border border-slate-800">محاكاة تحليلية</span>
+        </div>
+
+        <div id="newsContainer" class="space-y-3 overflow-y-auto pr-1 flex-1">
+          <!-- News rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Strategy Section (FARES_vip + Heikin Ashi + RSI + MACD + Volume) -->
+    <section id="strategy" class="glass-card rounded-3xl p-5 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-1.5 h-5 rounded-full bg-emerald-400"></span>
+              <span>محلل الاستراتيجية التفاعلي: FARES_vip</span>
+            </h2>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40 font-mono">
+              WaveTrend (10, 21)
+            </span>
+            <span id="selectedSymbolBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-mono">
+              NDQ • ناسداك 100
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 mt-1 font-mono">
+            OB1: 60 | OB2: 53 | OS1: -60 | OS2: -53 • Heikin Ashi + RSI(14) + MACD(12,26,9) + Volume
+          </p>
+        </div>
+
+        <!-- Indicator Switcher & TradingView Link -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-slate-900/80 p-1 rounded-2xl border border-slate-800">
+            <button data-ind="wt" class="ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">WaveTrend</button>
+            <button data-ind="rsi" class="ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">RSI</button>
+            <button data-ind="macd" class="ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">MACD</button>
+            <button data-ind="vol" class="ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent">Volume</button>
+          </div>
+          <a id="tradingViewLink" href="https://www.tradingview.com/chart/?symbol=NASDAQ:NDX" target="_blank" rel="noopener noreferrer"
+             class="px-3.5 py-2 rounded-2xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 transition flex items-center gap-1.5">
+            <span>فتح في TradingView</span>
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke-linecap="round"/>
+              <path d="M15 3h6v6M10 14L21 3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Canvas Chart Wrapper -->
+      <div class="grid grid-cols-1 gap-3">
+        <!-- Heikin Ashi Chart -->
+        <div class="bg-slate-950/70 rounded-2xl border border-slate-800/80 p-3">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2 px-1">
+            <span class="font-bold text-slate-200">شموع Heikin Ashi (هايكين آشي)</span>
+            <span id="haSignalBadge" class="font-mono text-emerald-400">الاتجاه: صعودي • شمعة تأكيد خضراء</span>
+          </div>
+          <div class="h-56 sm:h-64 w-full">
+            <canvas id="heikinCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Secondary Oscillator Chart (WaveTrend / RSI / MACD / Volume) -->
+        <div class="bg-slate-950/70 rounded-2xl border border-slate-800/80 p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 mb-2 px-1">
+            <span id="oscTitle" class="font-bold text-slate-200">FARES_vip — WaveTrend with Crosses (n1=10, n2=21)</span>
+            <span id="oscLegend" class="font-mono flex items-center gap-3">
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></i> WT1</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></i> WT2</span>
+              <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-lime-400 border border-black inline-block"></i> تقاطع</span>
+            </span>
+          </div>
+          <div class="h-44 sm:h-48 w-full">
+            <canvas id="oscCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible TradingView Mini Widget Notice / Quick Embed -->
+      <div class="bg-slate-900/60 rounded-2xl p-3 border border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-400">
+        <span>تم استبدال بيانات yfinance بمحرك محاكاة محلي سريع مع روابط مباشرة إلى <strong class="text-sky-300">TradingView</strong> للتحليل اللحظي.</span>
+        <span class="font-mono text-emerald-400">إشارات التقاطع: دوائر خضراء (شراء) / حمراء (بيع)</span>
+      </div>
+    </section>
+
+    <!-- 5. Top 3 Stock Picks Section -->
+    <section id="stock-picks" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <h2 class="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
+          <span class="w-1.5 h-5 rounded-full bg-rose-400"></span>
+          <span>ترشيح 3 أسهم أمريكية (وفق استراتيجية FARES_vip)</span>
+        </h2>
+        <span class="text-xs text-slate-400">الأهداف ووقف الخسارة للأغراض التعليمية والمحاكاة فقط</span>
+      </div>
+
+      <div id="picksGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- 3 Stock Pick Cards rendered by JS -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="glass-card rounded-2xl px-4 py-3 text-center text-xs text-slate-400">
+      <span>© 2026 رادار السوق — <strong class="text-emerald-400">FARES_vip</strong></span>
+      <span class="mx-2 text-slate-600">|</span>
+      <span>تنبيه: جميع الأسعار والترشيحات المعروضة هي بيانات محاكاة تجريبية وليست توصية مالية مباشرة.</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. Data Definitions (Realistic Mock Market Data)
+    // =========================================================
+    let marketCardsData = [
+      {
+        id: 'fed', category: 'bonds_fx', name: 'مؤشر الفيدرالي', symbol: 'FED RATE', tvSymbol: 'ECONOMICS:USINTR',
+        price: 4.50, suffix: '%', change: 0.00, decimals: 2,
+        spark: [5.25, 5.25, 5.00, 4.75, 4.75, 4.50, 4.50, 4.50],
+        note: 'تثبيت متوقع مع مراقبة التضخم'
+      },
+      {
+        id: 'gold', category: 'commodities', name: 'الذهب', symbol: 'XAU/USD', tvSymbol: 'OANDA:XAUUSD',
+        price: 2742.80, suffix: '$', change: 0.84, decimals: 2,
+        spark: [2695, 2704, 2710, 2708, 2722, 2731, 2736, 2742.8],
+        note: 'زخم صاعد كـ ملاذ آمن'
+      },
+      {
+        id: 'silver', category: 'commodities', name: 'الفضة', symbol: 'XAG/USD', tvSymbol: 'OANDA:XAGUSD',
+        price: 31.64, suffix: '$', change: 1.42, decimals: 2,
+        spark: [30.4, 30.8, 30.6, 31.0, 31.2, 31.1, 31.4, 31.64],
+        note: 'تفوق نسبي على الذهب اليوم'
+      },
+      {
+        id: 'brent', category: 'commodities', name: 'مؤشر النفط برنت', symbol: 'BRENT', tvSymbol: 'TVC:UKOIL',
+        price: 74.18, suffix: '$', change: -0.65, decimals: 2,
+        spark: [75.8, 75.5, 75.1, 74.9, 75.0, 74.6, 74.4, 74.18],
+        note: 'تداولات عرضية قرب الدعم'
+      },
+      {
+        id: 'ndq', category: 'indices', name: 'ناسداك 100', symbol: 'NDQ', tvSymbol: 'NASDAQ:NDX',
+        price: 21485.40, suffix: '', change: 1.18, decimals: 2,
+        spark: [21080, 21150, 21210, 21190, 21290, 21380, 21420, 21485.4],
+        note: 'قيادة قوية من أسهم الذكاء الاصطناعي'
+      },
+      {
+        id: 'dji', category: 'indices', name: 'داوجونز', symbol: 'DJI', tvSymbol: 'DJ:DJI',
+        price: 43290.15, suffix: '', change: 0.46, decimals: 2,
+        spark: [42950, 43010, 43090, 43060, 43140, 43200, 43240, 43290.15],
+        note: 'استقرار أعلى 43,000 نقطة'
+      },
+      {
+        id: 'vix', category: 'indices', name: 'مؤشر الخوف VIX', symbol: 'VIX', tvSymbol: 'TVC:VIX',
+        price: 14.32, suffix: '', change: -4.15, decimals: 2,
+        spark: [16.8, 16.2, 15.9, 15.5, 15.1, 14.9, 14.6, 14.32],
+        note: 'انخفاض التقلبات يدعم الصعود'
+      },
+      {
+        id: 'dxy', category: 'bonds_fx', name: 'مؤشر الدولار', symbol: 'DXY', tvSymbol: 'TVC:DXY',
+        price: 103.85, suffix: '', change: -0.32, decimals: 2,
+        spark: [104.6, 104.5, 104.3, 104.4, 104.2, 104.0, 103.95, 103.85],
+        note: 'ضغط بيعي خفيف يفيد السلع'
+      },
+      {
+        id: 'us10y', category: 'bonds_fx', name: 'عائد السندات 10 سنوات', symbol: 'US10Y', tvSymbol: 'TVC:US10Y',
+        price: 4.18, suffix: '%', change: -0.95, decimals: 2,
+        spark: [4.31, 4.29, 4.26, 4.27, 4.24, 4.22, 4.20, 4.18],
+        note: 'تراجع العائد يخفف الضغط على النمو'
+      }
+    ];
+
+    const newsData = [
+      {
+        title: 'تراجع عوائد السندات الأمريكية يدفع مؤشر ناسداك لتسجيل مكاسب يومية قوية',
+        summary: 'انخفاض عائد السندات لأجل 10 سنوات دون 4.20% عزز شهية المخاطرة في قطاع التكنولوجيا والرقائق الإلكترونية.',
+        impact: 'إيجابي', impactClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', time: 'منذ 18 دقيقة'
+      },
+      {
+        title: 'ترقب الأسواق لمحضر الفيدرالي الأمريكي لتحديد مسار الفائدة في الربع القادم',
+        summary: 'تُشير التسعيرات الحالية إلى احتمالية تثبيت الفائدة مؤقتاً مع إبقاء الباب مفتوحاً أمام خفض تدريجي.',
+        impact: 'محايد', impactClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40', time: 'منذ 42 دقيقة'
+      },
+      {
+        title: 'الذهب والفضة يواصلان الصعود مع تراجع مؤشر الدولار DXY',
+        summary: 'الطلب الاستثماري وتراجع الدولار دفعا المعدن الأصفر للثبات أعلى مستويات 2,730 دولاراً للأونصة.',
+        impact: 'إيجابي', impactClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', time: 'منذ ساعة'
+      },
+      {
+        title: 'ضغوط محدودة على أسعار خام برنت وسط مخاوف تباطؤ الطلب العالمي',
+        summary: 'يتحرك برنت ضمن نطاق عرضي مع ترقب بيانات المخزونات الأمريكية الأسبوعية.',
+        impact: 'سلبي', impactClass: 'bg-rose-500/20 text-rose-300 border-rose-400/40', time: 'منذ ساعتين'
+      }
+    ];
+
+    const stockPicks = [
+      {
+        symbol: 'NVDA', name: 'NVIDIA Corporation', direction: 'شراء', isBuy: true,
+        entry: 138.50, tp1: 146.00, tp2: 154.20, sl: 133.40, rr: '1 : 3.1',
+        tvSymbol: 'NASDAQ:NVDA',
+        checks: [
+          { label: 'WaveTrend', val: 'تقاطع إيجابي أسفل OS2 (-53)', ok: true },
+          { label: 'Heikin Ashi', val: 'شمعة خضراء بدون ذيل سفلي', ok: true },
+          { label: 'RSI (14)', val: 'ارتداد صاعد من 39 → 52', ok: true },
+          { label: 'MACD', val: 'تقلص الزخم السلبي وقرب تقاطع', ok: true },
+          { label: 'Volume', val: 'أعلى من المتوسط بـ +34%', ok: true }
+        ]
+      },
+      {
+        symbol: 'AAPL', name: 'Apple Inc.', direction: 'شراء', isBuy: true,
+        entry: 229.80, tp1: 236.50, tp2: 242.00, sl: 225.50, rr: '1 : 2.8',
+        tvSymbol: 'NASDAQ:AAPL',
+        checks: [
+          { label: 'WaveTrend', val: 'تقاطع إيجابي قرب منطقة التشبع', ok: true },
+          { label: 'Heikin Ashi', val: 'تحول من أحمر إلى أخضر صاعد', ok: true },
+          { label: 'RSI (14)', val: 'صعود تدريجي عند مستوى 48', ok: true },
+          { label: 'MACD', val: 'تقاطع إيجابي أعلى خط الإشارة', ok: true },
+          { label: 'Volume', val: 'أعلى من المتوسط بـ +18%', ok: true }
+        ]
+      },
+      {
+        symbol: 'MSFT', name: 'Microsoft Corp.', direction: 'شراء', isBuy: true,
+        entry: 424.00, tp1: 436.00, tp2: 448.50, sl: 416.20, rr: '1 : 3.1',
+        tvSymbol: 'NASDAQ:MSFT',
+        checks: [
+          { label: 'WaveTrend', val: 'تقاطع صاعد من -58 (دائرة خضراء)', ok: true },
+          { label: 'Heikin Ashi', val: 'شمعة زخم خضراء متماسكة', ok: true },
+          { label: 'RSI (14)', val: 'ارتداد إيجابي فوق 50', ok: true },
+          { label: 'MACD', val: 'تقلص الهيستوغرام السلبي', ok: true },
+          { label: 'Volume', val: 'متوسط مرتفع نسبياً +22%', ok: true }
+        ]
+      }
+    ];
+
+    // App State
+    let currentFilter = 'all';
+    let selectedCardId = 'ndq';
+    let activeIndicator = 'wt'; // wt | rsi | macd | vol
+    let seriesData = [];
+
+    // =========================================================
+    // 2. Utility & Indicator Math (FARES_vip WaveTrend, HA, RSI, MACD)
+    // =========================================================
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastText').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('lastUpdateTime').textContent = now.toLocaleTimeString('en-GB', { hour12: false });
+    }
+
+    function ema(values, period) {
+      const k = 2 / (period + 1);
+      const result = [];
+      let prev = values[0];
+      result.push(prev);
+      for (let i = 1; i < values.length; i++) {
+        const val = values[i] * k + prev * (1 - k);
+        result.push(val);
+        prev = val;
+      }
+      return result;
+    }
+
+    function sma(values, period) {
+      return values.map((_, i) => {
+        if (i < period - 1) return values[i];
+        let sum = 0;
+        for (let j = i - period + 1; j <= i; j++) sum += values[j];
+        return sum / period;
+      });
+    }
+
+    function generateSeriesForCard(card) {
+      const count = 48;
+      const base = card.price;
+      const volatility = base * 0.008;
+      const raw = [];
+      let p = base * 0.96;
+
+      for (let i = 0; i < count; i++) {
+        // Create wave pattern so WaveTrend produces clear OB/OS crosses
+        const wave = Math.sin(i * 0.35) * volatility * 1.4 + Math.cos(i * 0.17) * volatility * 0.9;
+        const noise = (Math.random() - 0.48) * volatility;
+        const open = p;
+        const close = Math.max(0.01, open + wave * 0.35 + noise);
+        const high = Math.max(open, close) + Math.random() * volatility * 0.55;
+        const low = Math.min(open, close) - Math.random() * volatility * 0.55;
+        const vol = Math.floor(80 + Math.random() * 140 + (Math.abs(close - open) / (volatility + 0.0001)) * 60);
+        raw.push({ open, high, low, close, vol });
+        p = close;
+      }
+
+      // Heikin Ashi conversion
+      const ha = [];
+      for (let i = 0; i < raw.length; i++) {
+        const c = raw[i];
+        const haClose = (c.open + c.high + c.low + c.close) / 4;
+        const haOpen = i === 0 ? (c.open + c.close) / 2 : (ha[i - 1].open + ha[i - 1].close) / 2;
+        const haHigh = Math.max(c.high, haOpen, haClose);
+        const haLow = Math.min(c.low, haOpen, haClose);
+        ha.push({ open: haOpen, high: haHigh, low: haLow, close: haClose, vol: c.vol });
+      }
+
+      // WaveTrend (LazyBear / FARES_vip: n1=10, n2=21)
+      const ap = ha.map(d => (d.high + d.low + d.close) / 3);
+      const esa = ema(ap, 10);
+      const absDiff = ap.map((v, i) => Math.abs(v - esa[i]));
+      const d = ema(absDiff, 10);
+      const ci = ap.map((v, i) => (d[i] === 0 ? 0 : (v - esa[i]) / (0.015 * d[i])));
+      const wt1 = ema(ci, 21);
+      const wt2 = sma(wt1, 4);
+
+      // RSI (14)
+      const rsi = [];
+      let avgGain = 0, avgLoss = 0;
+      for (let i = 0; i < ha.length; i++) {
+        if (i === 0) { rsi.push(50); continue; }
+        const diff = ha[i].close - ha[i - 1].close;
+        const gain = diff > 0 ? diff : 0;
+        const loss = diff < 0 ? -diff : 0;
+        avgGain = (avgGain * 13 + gain) / 14;
+        avgLoss = (avgLoss * 13 + loss) / 14;
+        const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+        rsi.push(100 - (100 / (1 + rs)));
+      }
+
+      // MACD (12, 26, 9)
+      const closes = ha.map(x => x.close);
+      const ema12 = ema(closes, 12);
+      const ema26 = ema(closes, 26);
+      const macdLine = ema12.map((v, i) => v - ema26[i]);
+      const signalLine = ema(macdLine, 9);
+      const hist = macdLine.map((v, i) => v - signalLine[i]);
+
+      return ha.map((candle, i) => ({
+        ...candle,
+        wt1: wt1[i],
+        wt2: wt2[i],
+        rsi: rsi[i],
+        macd: macdLine[i],
+        signal: signalLine[i],
+        hist: hist[i]
+      }));
+    }
+
+    // =========================================================
+    // 3. Render Functions
+    // =========================================================
+    function buildSparklineSVG(data, isPositive) {
+      const w = 110, h = 34;
+      const min = Math.min(...data);
+      const max = Math.max(...data);
+      const range = max - min || 1;
+      const pts = data.map((v, i) => {
+        const x = (i / (data.length - 1)) * w;
+        const y = h - 4 - ((v - min) / range) * (h - 8);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const stroke = isPositive ? '#10b981' : '#f43f5e';
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-24 sm:w-28 h-8 overflow-visible">
+          <polyline fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" points="${pts}" />
+        </svg>
+      `;
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const filtered = currentFilter === 'all'
+        ? marketCardsData
+        : marketCardsData.filter(c => c.category === currentFilter);
+
+      grid.innerHTML = filtered.map(card => {
+        const isPos = card.change >= 0;
+        const isActive = card.id === selectedCardId;
+        const changeColor = card.change === 0
+          ? 'text-slate-300 bg-slate-800/80 border-slate-700'
+          : isPos
+            ? 'text-emerald-300 bg-emerald-500/15 border-emerald-400/30'
+            : 'text-rose-300 bg-rose-500/15 border-rose-400/30';
+
+        const arrow = card.change === 0 ? '•' : (isPos ? '▲' : '▼');
+        const formattedPrice = card.price.toLocaleString('en-US', {
+          minimumFractionDigits: card.decimals,
+          maximumFractionDigits: card.decimals
+        });
+
+        return `
+          <div onclick="selectCard('${card.id}')" class="glass-card rounded-3xl p-4 cursor-pointer flex flex-col justify-between gap-3 ${isActive ? 'active-card' : ''}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${card.name}</div>
+                <div class="text-[11px] font-mono text-slate-400 mt-0.5">${card.symbol}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-bold font-mono border ${changeColor}">
+                ${arrow} ${Math.abs(card.change).toFixed(2)}%
+              </span>
+            </div>
+
+            <div class="flex items-end justify-between gap-2">
+              <div>
+                <div class="text-xl sm:text-2xl font-extrabold font-mono text-white tracking-tight">
+                  ${formattedPrice}<span class="text-sm font-bold text-slate-400 ml-0.5">${card.suffix}</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-1 line-clamp-1">${card.note}</p>
+              </div>
+              ${buildSparklineSVG(card.spark, isPos)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNews() {
+      const container = document.getElementById('newsContainer');
+      container.innerHTML = newsData.map(item => `
+        <article class="bg-slate-900/65 hover:bg-slate-900/90 transition rounded-2xl p-3.5 border border-slate-800/80 space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${item.impactClass}">
+              ${item.impact}
+            </span>
+            <span class="text-[11px] text-slate-500">${item.time}</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-100 leading-snug">${item.title}</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">${item.summary}</p>
+        </article>
+      `).join('');
+    }
+
+    function renderStockPicks() {
+      const grid = document.getElementById('picksGrid');
+      grid.innerHTML = stockPicks.map(stock => `
+        <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4 border border-slate-800">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-lg font-extrabold font-mono text-white">${stock.symbol}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">
+                  ${stock.direction}
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">${stock.name}</p>
+            </div>
+            <span class="text-[11px] font-mono text-sky-300 bg-sky-500/15 border border-sky-400/30 px-2 py-1 rounded-xl">
+              R:R ${stock.rr}
+            </span>
+          </div>
+
+          <!-- Levels Grid -->
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="bg-slate-900/80 rounded-2xl p-2.5 border border-slate-800">
+              <div class="text-slate-400 font-sans text-[11px]">سعر الدخول</div>
+              <div class="text-white font-bold text-sm mt-0.5">$${stock.entry.toFixed(2)}</div>
+            </div>
+            <div class="bg-rose-500/10 rounded-2xl p-2.5 border border-rose-500/25">
+              <div class="text-rose-300 font-sans text-[11px]">وقف الخسارة (SL)</div>
+              <div class="text-rose-300 font-bold text-sm mt-0.5">$${stock.sl.toFixed(2)}</div>
+            </div>
+            <div class="bg-emerald-500/10 rounded-2xl p-2.5 border border-emerald-500/25">
+              <div class="text-emerald-300 font-sans text-[11px]">الهدف الأول (TP1)</div>
+              <div class="text-emerald-300 font-bold text-sm mt-0.5">$${stock.tp1.toFixed(2)}</div>
+            </div>
+            <div class="bg-emerald-500/15 rounded-2xl p-2.5 border border-emerald-400/35">
+              <div class="text-emerald-200 font-sans text-[11px]">الهدف الثاني (TP2)</div>
+              <div class="text-emerald-200 font-bold text-sm mt-0.5">$${stock.tp2.toFixed(2)}</div>
+            </div>
+          </div>
+
+          <!-- 5 Strategy Indicators Status -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-800/80">
+            <div class="text-[11px] font-bold text-slate-300 mb-1">تأكيدات المؤشرات الـ 5:</div>
+            ${stock.checks.map(ch => `
+              <div class="flex items-center justify-between text-[11px] gap-2">
+                <span class="text-slate-400 font-mono">${ch.label}</span>
+                <span class="text-emerald-300 text-left truncate">${ch.val}</span>
+              </div>
+            `).join('')}
+          </div>
+
+          <a href="https://www.tradingview.com/chart/?symbol=${stock.tvSymbol}" target="_blank" rel="noopener noreferrer"
+             class="w-full py-2 rounded-2xl text-xs font-bold text-center bg-slate-800 hover:bg-slate-700 text-sky-300 border border-sky-400/30 transition">
+            عرض ${stock.symbol} على TradingView
+          </a>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 4. Canvas Drawing (Heikin Ashi & Secondary Oscillator)
+    // =========================================================
+    function resizeCanvas(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(100, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(100, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawHeikinAshi() {
+      const canvas = document.getElementById('heikinCanvas');
+      const { ctx, w, h } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!seriesData.length) return;
+      const padL = 12, padR = 56, padT = 14, padB = 18;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+
+      const highs = seriesData.map(d => d.high);
+      const lows = seriesData.map(d => d.low);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const range = maxP - minP || 1;
+      const yFor = val => padT + ((maxP - val) / range) * chartH;
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px monospace';
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (chartH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        const priceVal = maxP - (range / 4) * i;
+        ctx.fillText(priceVal.toFixed(priceVal > 500 ? 0 : 2), w - padR + 6, y + 3);
+      }
+
+      // Draw candles
+      const step = chartW / seriesData.length;
+      const bodyW = Math.max(3, step * 0.58);
+
+      seriesData.forEach((c, i) => {
+        const x = padL + i * step + step / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#10b981' : '#f43f5e';
+        const yHigh = yFor(c.high);
+        const yLow = yFor(c.low);
+        const yOpen = yFor(c.open);
+        const yClose = yFor(c.close);
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(x, yHigh);
+        ctx.lineTo(x, yLow);
+        ctx.stroke();
+
+        // Body
+        ctx.fillStyle = color;
+        const top = Math.min(yOpen, yClose);
+        const bh = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillRect(x - bodyW / 2, top, bodyW, bh);
+      });
+
+      const last = seriesData[seriesData.length - 1];
+      const badge = document.getElementById('haSignalBadge');
+      if (last.close >= last.open) {
+        badge.textContent = 'الاتجاه: صعودي • شمعة تأكيد خضراء';
+        badge.className = 'font-mono text-emerald-400';
+      } else {
+        badge.textContent = 'الاتجاه: تصحيح هابط • شمعة حمراء';
+        badge.className = 'font-mono text-rose-400';
+      }
+    }
+
+    function drawOscillator() {
+      const canvas = document.getElementById('oscCanvas');
+      const { ctx, w, h } = resizeCanvas(canvas);
+      ctx.clearRect(0, 0, w, h);
+
+      if (!seriesData.length) return;
+      const padL = 12, padR = 46, padT = 12, padB = 14;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const step = chartW / seriesData.length;
+
+      const titleEl = document.getElementById('oscTitle');
+      const legendEl = document.getElementById('oscLegend');
+
+      if (activeIndicator === 'wt') {
+        titleEl.textContent = 'FARES_vip — WaveTrend with Crosses (n1=10, n2=21)';
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></i> WT1</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></i> WT2</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-lime-400 border border-black inline-block"></i> تقاطع</span>
+        `;
+
+        const minV = -85, maxV = 85;
+        const yFor = v => padT + ((maxV - Math.max(minV, Math.min(maxV, v))) / (maxV - minV)) * chartH;
+
+        // Horizontal levels OB1=60, OB2=53, 0, OS2=-53, OS1=-60
+        const levels = [
+          { v: 60, c: 'rgba(244,63,94,0.65)', lbl: '60' },
+          { v: 53, c: 'rgba(244,63,94,0.35)', lbl: '53' },
+          { v: 0, c: 'rgba(148,163,184,0.35)', lbl: '0' },
+          { v: -53, c: 'rgba(16,185,129,0.35)', lbl: '-53' },
+          { v: -60, c: 'rgba(16,185,129,0.65)', lbl: '-60' }
+        ];
+        ctx.font = '10px monospace';
+        levels.forEach(lv => {
+          const y = yFor(lv.v);
+          ctx.strokeStyle = lv.c;
+          ctx.setLineDash(lv.v === 0 ? [] : [4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(lv.lbl, w - padR + 6, y + 3);
+        });
+        ctx.setLineDash([]);
+
+        // Area (wt1 - wt2)
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.beginPath();
+        const zeroY = yFor(0);
+        ctx.moveTo(padL + step / 2, zeroY);
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          ctx.lineTo(x, yFor(d.wt1 - d.wt2));
+        });
+        ctx.lineTo(padL + (seriesData.length - 1) * step + step / 2, zeroY);
+        ctx.closePath();
+        ctx.fill();
+
+        // wt1 line (green)
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          if (i === 0) ctx.moveTo(x, yFor(d.wt1));
+          else ctx.lineTo(x, yFor(d.wt1));
+        });
+        ctx.stroke();
+
+        // wt2 line (red)
+        ctx.strokeStyle = '#f43f5e';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          if (i === 0) ctx.moveTo(x, yFor(d.wt2));
+          else ctx.lineTo(x, yFor(d.wt2));
+        });
+        ctx.stroke();
+
+        // Cross circles
+        for (let i = 1; i < seriesData.length; i++) {
+          const prevDiff = seriesData[i - 1].wt1 - seriesData[i - 1].wt2;
+          const currDiff = seriesData[i].wt1 - seriesData[i].wt2;
+          if ((prevDiff <= 0 && currDiff > 0) || (prevDiff >= 0 && currDiff < 0)) {
+            const x = padL + i * step + step / 2;
+            const y = yFor(seriesData[i].wt2);
+            const isBuy = currDiff > 0;
+            ctx.beginPath();
+            ctx.arc(x, y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = isBuy ? '#a3e635' : '#f43f5e';
+            ctx.fill();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#0b0f19';
+            ctx.stroke();
+          }
+        }
+      } else if (activeIndicator === 'rsi') {
+        titleEl.textContent = 'مؤشر القوة النسبية RSI (14)';
+        legendEl.innerHTML = `<span class="text-sky-300">RSI (14) • تشبع شرائي 70 / بيعي 30</span>`;
+
+        const yFor = v => padT + ((100 - v) / 100) * chartH;
+        [70, 50, 30].forEach(lv => {
+          const y = yFor(lv);
+          ctx.strokeStyle = lv === 70 ? 'rgba(244,63,94,0.45)' : lv === 30 ? 'rgba(16,185,129,0.45)' : 'rgba(148,163,184,0.25)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '10px monospace';
+          ctx.fillText(String(lv), w - padR + 6, y + 3);
+        });
+        ctx.setLineDash([]);
+
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          if (i === 0) ctx.moveTo(x, yFor(d.rsi));
+          else ctx.lineTo(x, yFor(d.rsi));
+        });
+        ctx.stroke();
+      } else if (activeIndicator === 'macd') {
+        titleEl.textContent = 'مؤشر الزخم MACD (12, 26, 9)';
+        legendEl.innerHTML = `
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></i> MACD</span>
+          <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i> Signal</span>
+        `;
+        const allVals = seriesData.flatMap(d => [d.macd, d.signal, d.hist]);
+        const maxAbs = Math.max(...allVals.map(Math.abs), 0.001);
+        const yFor = v => padT + ((maxAbs - v) / (2 * maxAbs)) * chartH;
+        const zeroY = yFor(0);
+
+        // Zero line
+        ctx.strokeStyle = 'rgba(148,163,184,0.3)';
+        ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
+
+        // Histogram
+        const barW = Math.max(2.5, step * 0.55);
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          const y = yFor(d.hist);
+          ctx.fillStyle = d.hist >= 0 ? 'rgba(16,185,129,0.55)' : 'rgba(244,63,94,0.55)';
+          ctx.fillRect(x - barW / 2, Math.min(zeroY, y), barW, Math.max(1, Math.abs(zeroY - y)));
+        });
+
+        // MACD line
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          if (i === 0) ctx.moveTo(x, yFor(d.macd)); else ctx.lineTo(x, yFor(d.macd));
+        });
+        ctx.stroke();
+
+        // Signal line
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          if (i === 0) ctx.moveTo(x, yFor(d.signal)); else ctx.lineTo(x, yFor(d.signal));
+        });
+        ctx.stroke();
+      } else {
+        titleEl.textContent = 'أحجام التداول (Volume)';
+        legendEl.innerHTML = `<span class="text-emerald-300">شراء</span> / <span class="text-rose-300">بيع</span>`;
+        const maxVol = Math.max(...seriesData.map(d => d.vol), 1);
+        const barW = Math.max(3, step * 0.62);
+        seriesData.forEach((d, i) => {
+          const x = padL + i * step + step / 2;
+          const bh = (d.vol / maxVol) * chartH;
+          ctx.fillStyle = d.close >= d.open ? 'rgba(16,185,129,0.72)' : 'rgba(244,63,94,0.72)';
+          ctx.fillRect(x - barW / 2, padT + chartH - bh, barW, bh);
+        });
+      }
+    }
+
+    // =========================================================
+    // 5. Interactions & Simulation Refresh
+    // =========================================================
+    function selectCard(id) {
+      selectedCardId = id;
+      const card = marketCardsData.find(c => c.id === id);
+      if (!card) return;
+      document.getElementById('selectedSymbolBadge').textContent = `${card.symbol} • ${card.name}`;
+      document.getElementById('tradingViewLink').href = `https://www.tradingview.com/chart/?symbol=${card.tvSymbol}`;
+      seriesData = generateSeriesForCard(card);
+      renderCards();
+      drawHeikinAshi();
+      drawOscillator();
+      document.getElementById('strategy').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function simulateRefresh() {
+      const icon = document.getElementById('refreshIcon');
+      icon.style.transform = 'rotate(360deg)';
+      setTimeout(() => icon.style.transform = 'rotate(0deg)', 500);
+
+      marketCardsData = marketCardsData.map(c => {
+        if (c.id === 'fed') return c;
+        const deltaPct = (Math.random() - 0.48) * 0.9;
+        const newPrice = Math.max(0.01, c.price * (1 + deltaPct / 100));
+        const newChange = Math.max(-9, Math.min(9, c.change + deltaPct));
+        const newSpark = [...c.spark.slice(1), Number(newPrice.toFixed(2))];
+        return { ...c, price: newPrice, change: newChange, spark: newSpark };
+      });
+
+      // Update sentiment gauge slightly
+      const score = Math.floor(54 + Math.random() * 20);
+      document.getElementById('sentimentScore').textContent = score;
+      const angle = ((score - 50) / 50) * 75;
+      document.getElementById('gaugeNeedle').setAttribute('transform', `translate(110,110) rotate(${angle.toFixed(1)})`);
+
+      const selected = marketCardsData.find(c => c.id === selectedCardId) || marketCardsData[4];
+      seriesData = generateSeriesForCard(selected);
+
+      updateClock();
+      renderCards();
+      drawHeikinAshi();
+      drawOscillator();
+      showToast('تم تحديث أسعار المؤشرات ومؤشرات الاستراتيجية بنجاح');
+    }
+
+    // Event Listeners
+    document.getElementById('refreshBtn').addEventListener('click', simulateRefresh);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+        });
+        btn.className = 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-sky-500/20 text-sky-300 border border-sky-400/40';
+        renderCards();
+      });
+    });
+
+    document.querySelectorAll('.ind-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeIndicator = btn.dataset.ind;
+        document.querySelectorAll('.ind-btn').forEach(b => {
+          b.className = 'ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-400 hover:text-white border border-transparent';
+        });
+        btn.className = 'ind-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        drawOscillator();
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      drawHeikinAshi();
+      drawOscillator();
+    });
+
+    // Initial Boot
+    window.addEventListener('load', () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderCards();
+      renderNews();
+      renderStockPicks();
+      const initialCard = marketCardsData.find(c => c.id === selectedCardId);
+      seriesData = generateSeriesForCard(initialCard);
+      drawHeikinAshi();
+      drawOscillator();
+    });
+  </script>
+</body>
+</html>
